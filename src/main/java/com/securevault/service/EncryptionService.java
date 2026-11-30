@@ -61,16 +61,34 @@ public class EncryptionService {
 
     public String decrypt(String encryptedText) {
         try {
+            if (encryptedText == null || encryptedText.isBlank()) {
+                throw new IllegalArgumentException(
+                        "Encrypted value must not be empty");
+            }
+
             byte[] combined = Base64.getDecoder().decode(encryptedText);
+
+            int minimumLength = IV_LENGTH + (TAG_LENGTH / 8);
+
+            if (combined.length < minimumLength) {
+                throw new IllegalArgumentException(
+                        "Encrypted value is invalid");
+            }
 
             byte[] iv = new byte[IV_LENGTH];
             byte[] encrypted = new byte[combined.length - IV_LENGTH];
 
             System.arraycopy(combined, 0, iv, 0, IV_LENGTH);
-            System.arraycopy(combined, IV_LENGTH, encrypted, 0,
-                    encrypted.length);
+            System.arraycopy(
+                    combined,
+                    IV_LENGTH,
+                    encrypted,
+                    0,
+                    encrypted.length
+            );
 
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+
             cipher.init(
                     Cipher.DECRYPT_MODE,
                     secretKey,

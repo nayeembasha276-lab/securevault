@@ -1,17 +1,14 @@
 package com.securevault.service;
 
 import com.securevault.dto.CredentialRequest;
+import com.securevault.exception.ResourceNotFoundException;
 import com.securevault.repository.CredentialRepository;
 import com.securevault.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.securevault.entity.Credential;
 import com.securevault.entity.User;
-import com.securevault.entity.Credential;
-import com.securevault.dto.CredentialRequest;
-import com.securevault.entity.User;
-import com.securevault.service.EncryptionService;
-
+import com.securevault.dto.CredentialResponse;
 
 import java.util.List;
 
@@ -27,7 +24,7 @@ public class CredentialService {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new ResourceNotFoundException("User not found"));
 
         return credentialRepository.findByUserId(user.getId());
     }
@@ -36,25 +33,25 @@ public class CredentialService {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new ResourceNotFoundException("User not found"));
 
         return credentialRepository.findByIdAndUserId(
                         credentialId,
                         user.getId())
                 .orElseThrow(() ->
-                        new RuntimeException("Credential not found"));
+                        new ResourceNotFoundException("Credential not found"));
     }
 
     public void deleteCredential(String email, Long credentialId) {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new ResourceNotFoundException("User not found"));
 
         Credential credential = credentialRepository
                 .findByIdAndUserId(credentialId, user.getId())
                 .orElseThrow(() ->
-                        new RuntimeException("Credential not found"));
+                        new ResourceNotFoundException("Credential not found"));
 
         credentialRepository.delete(credential);
     }
@@ -65,11 +62,11 @@ public class CredentialService {
             CredentialRequest request) {
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         Credential credential = credentialRepository
                 .findByIdAndUserId(credentialId, user.getId())
-                .orElseThrow(() -> new RuntimeException("Credential not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Credential not found"));
 
         credential.setTitle(request.getTitle());
         credential.setWebsite(request.getWebsite());
@@ -95,7 +92,7 @@ public class CredentialService {
             CredentialRequest request) {
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         Credential credential = new Credential();
 
@@ -115,6 +112,34 @@ public class CredentialService {
         }
 
         return credentialRepository.save(credential);
+    }
+
+    public CredentialResponse toResponse(Credential credential) {
+
+        CredentialResponse response = new CredentialResponse();
+
+        response.setId(credential.getId());
+        response.setTitle(credential.getTitle());
+        response.setWebsite(credential.getWebsite());
+
+        response.setUsername(
+                encryptionService.decrypt(
+                        credential.getEncryptedUsername()));
+
+        response.setPassword(
+                encryptionService.decrypt(
+                        credential.getEncryptedPassword()));
+
+        if (credential.getEncryptedNotes() != null) {
+            response.setNotes(
+                    encryptionService.decrypt(
+                            credential.getEncryptedNotes()));
+        }
+
+        response.setCreatedAt(credential.getCreatedAt());
+        response.setUpdatedAt(credential.getUpdatedAt());
+
+        return response;
     }
 
 }

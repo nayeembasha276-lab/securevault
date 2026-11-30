@@ -8,6 +8,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.securevault.dto.LoginRequest;
 import com.securevault.dto.LoginResponse;
+import com.securevault.exception.ConflictException;
+import com.securevault.exception.UnauthorizedException;
 
 @Service
 @RequiredArgsConstructor
@@ -20,7 +22,7 @@ public class AuthService {
     public String register(RegisterRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already registered");
+            throw new ConflictException("Email already registered");
         }
 
         User user = new User();
@@ -36,11 +38,11 @@ public class AuthService {
     public LoginResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() ->
-                        new RuntimeException("Invalid email or password"));
+                        new UnauthorizedException("Invalid email or password"));
         if (!passwordEncoder.matches(
                 request.getPassword(),
                 user.getPasswordHash())) {
-            throw new RuntimeException("Invalid email or password");
+            throw new UnauthorizedException("Invalid email or password");
         }
         String token = jwtService.generateToken(user.getEmail(), user.getRole());
         return new LoginResponse(token, "Bearer");

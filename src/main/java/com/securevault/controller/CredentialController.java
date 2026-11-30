@@ -35,18 +35,11 @@ public class CredentialController {
             @AuthenticationPrincipal UserDetails userDetails) {
 
         List<Credential> credentials =
-                credentialService.getUserCredentials(userDetails.getUsername());
+                credentialService.getUserCredentials(
+                        userDetails.getUsername());
 
         return credentials.stream()
-                .map(credential -> {
-                    CredentialResponse response = new CredentialResponse();
-                    response.setId(credential.getId());
-                    response.setTitle(credential.getTitle());
-                    response.setWebsite(credential.getWebsite());
-                    response.setCreatedAt(credential.getCreatedAt());
-                    response.setUpdatedAt(credential.getUpdatedAt());
-                    return response;
-                })
+                .map(credentialService::toResponse)
                 .toList();
     }
 
@@ -60,14 +53,7 @@ public class CredentialController {
                         userDetails.getUsername(),
                         id);
 
-        CredentialResponse response = new CredentialResponse();
-        response.setId(credential.getId());
-        response.setTitle(credential.getTitle());
-        response.setWebsite(credential.getWebsite());
-        response.setCreatedAt(credential.getCreatedAt());
-        response.setUpdatedAt(credential.getUpdatedAt());
-
-        return response;
+        return credentialService.toResponse(credential);
     }
 
     @DeleteMapping("/{id}")
@@ -94,14 +80,7 @@ public class CredentialController {
                 request
         );
 
-        CredentialResponse response = new CredentialResponse();
-        response.setId(credential.getId());
-        response.setTitle(credential.getTitle());
-        response.setWebsite(credential.getWebsite());
-        response.setCreatedAt(credential.getCreatedAt());
-        response.setUpdatedAt(credential.getUpdatedAt());
-
-        return response;
+        return credentialService.toResponse(credential);
     }
 
     @PostMapping
@@ -114,13 +93,10 @@ public class CredentialController {
                 request
         );
 
-        CredentialResponse response = new CredentialResponse();
-        response.setId(credential.getId());
-        response.setTitle(credential.getTitle());
-        response.setWebsite(credential.getWebsite());
-        response.setCreatedAt(credential.getCreatedAt());
-        response.setUpdatedAt(credential.getUpdatedAt());
+        CredentialResponse response = credentialService.toResponse(credential);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
 }
