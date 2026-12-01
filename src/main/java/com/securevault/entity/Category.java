@@ -27,6 +27,10 @@ public class Category {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_category_id")
+    private Category parentCategory;
+
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 }

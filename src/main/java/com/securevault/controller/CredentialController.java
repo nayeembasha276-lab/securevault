@@ -43,6 +43,21 @@ public class CredentialController {
                 .toList();
     }
 
+    @GetMapping("/by-category/{categoryId}")
+    public List<CredentialResponse> getCredentialsByCategory(
+            @PathVariable Long categoryId,
+            @AuthenticationPrincipal UserDetails userDetails) {
+
+        List<Credential> credentials =
+                credentialService.getCredentialsByCategory(
+                        userDetails.getUsername(),
+                        categoryId);
+
+        return credentials.stream()
+                .map(credentialService::toResponse)
+                .toList();
+    }
+
     @GetMapping("/{id}")
     public CredentialResponse getCredentialById(
             @PathVariable Long id,

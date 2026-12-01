@@ -26,4 +26,6 @@ public class CredentialRequest {
 
     @Size(max = 5000, message = "Notes must not exceed 5000 characters")
     private String notes;
+
+    private Long categoryId;
 }

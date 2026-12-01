@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import com.securevault.entity.Credential;
 import com.securevault.entity.User;
 import com.securevault.dto.CredentialResponse;
+import com.securevault.entity.Category;
+import com.securevault.repository.CategoryRepository;
 
 import java.util.List;
 
@@ -19,6 +21,7 @@ public class CredentialService {
     private final CredentialRepository credentialRepository;
     private final UserRepository userRepository;
     private final EncryptionService encryptionService;
+    private final CategoryRepository categoryRepository;
 
     public List<Credential> getUserCredentials(String email) {
 
@@ -27,6 +30,28 @@ public class CredentialService {
                         new ResourceNotFoundException("User not found"));
 
         return credentialRepository.findByUserId(user.getId());
+    }
+
+    public List<Credential> getCredentialsByCategory(
+            String email,
+            Long categoryId) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Category not found"));
+
+        if (!category.getUser().getId().equals(user.getId())) {
+            throw new ResourceNotFoundException("Category not found");
+        }
+
+        return credentialRepository
+                .findByUserIdAndCategory_Id(
+                        user.getId(),
+                        categoryId);
     }
 
     public Credential getCredentialById(String email, Long credentialId) {
@@ -70,6 +95,10 @@ public class CredentialService {
 
         credential.setTitle(request.getTitle());
         credential.setWebsite(request.getWebsite());
+        credential.setCategory(
+                getCategoryForUser(
+                        request.getCategoryId(),
+                        user.getId()));
 
         credential.setEncryptedUsername(
                 encryptionService.encrypt(request.getUsername()));
@@ -99,6 +128,10 @@ public class CredentialService {
         credential.setTitle(request.getTitle());
         credential.setWebsite(request.getWebsite());
         credential.setUser(user);
+        credential.setCategory(
+                getCategoryForUser(
+                        request.getCategoryId(),
+                        user.getId()));
 
         credential.setEncryptedUsername(
                 encryptionService.encrypt(request.getUsername()));
@@ -112,6 +145,27 @@ public class CredentialService {
         }
 
         return credentialRepository.save(credential);
+    }
+
+    private Category getCategoryForUser(
+            Long categoryId,
+            Long userId) {
+
+        if (categoryId == null) {
+            return null;
+        }
+
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Category not found"));
+
+        if (!category.getUser().getId().equals(userId)) {
+            throw new ResourceNotFoundException(
+                    "Category not found");
+        }
+
+        return category;
     }
 
     public CredentialResponse toResponse(Credential credential) {

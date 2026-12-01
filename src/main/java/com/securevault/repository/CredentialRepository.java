@@ -11,4 +11,6 @@ public interface CredentialRepository extends JpaRepository<Credential, Long> {
     List<Credential> findByUserId(Long userId);
 
     Optional<Credential> findByIdAndUserId(Long id, Long userId);
+
+    List<Credential> findByUserIdAndCategory_Id(Long userId, Long categoryId);
 }
