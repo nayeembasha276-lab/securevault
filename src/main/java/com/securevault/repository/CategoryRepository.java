@@ -8,6 +8,7 @@ import java.util.List;
 public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     List<Category> findByUserId(Long userId);
+    boolean existsByUserId(Long userId);
 
     boolean existsByNameAndUserId(String name, Long userId);
 

@@ -73,6 +73,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
         } catch (Exception exception) {
+            System.err.println(
+                    "JWT authentication failed: "
+                            + exception.getClass().getSimpleName()
+                            + " - "
+                            + exception.getMessage()
+            );
+
             SecurityContextHolder.clearContext();
         }
 
