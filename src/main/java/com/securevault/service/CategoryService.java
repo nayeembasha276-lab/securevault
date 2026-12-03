@@ -6,6 +6,7 @@ import com.securevault.entity.Category;
 import com.securevault.entity.User;
 import com.securevault.repository.CategoryRepository;
 import com.securevault.repository.UserRepository;
+import com.securevault.util.InputSanitizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,8 @@ public class CategoryService {
             Long userId) {
 
         User user = userRepository.getReferenceById(userId);
+        String sanitizedName =
+                InputSanitizer.sanitize(request.getName());
 
         Category parentCategory = null;
 
@@ -41,7 +44,7 @@ public class CategoryService {
 
             if (categoryRepository
                     .existsByNameAndUserIdAndParentCategory_Id(
-                            request.getName(),
+                            sanitizedName,
                             userId,
                             parentCategory.getId())) {
                 throw new RuntimeException(
@@ -51,15 +54,16 @@ public class CategoryService {
         } else {
             if (categoryRepository
                     .existsByNameAndUserId(
-                            request.getName(),
+                            sanitizedName,
                             userId)) {
                 throw new RuntimeException(
                         "Category already exists");
             }
         }
 
+
         Category category = new Category();
-        category.setName(request.getName());
+        category.setName(sanitizedName);
         category.setUser(user);
         category.setParentCategory(parentCategory);
 

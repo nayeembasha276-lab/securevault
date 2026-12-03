@@ -4,6 +4,7 @@ import com.securevault.dto.CredentialRequest;
 import com.securevault.exception.ResourceNotFoundException;
 import com.securevault.repository.CredentialRepository;
 import com.securevault.repository.UserRepository;
+import com.securevault.util.InputSanitizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.securevault.entity.Credential;
@@ -93,8 +94,12 @@ public class CredentialService {
                 .findByIdAndUserId(credentialId, user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Credential not found"));
 
-        credential.setTitle(request.getTitle());
-        credential.setWebsite(request.getWebsite());
+        credential.setTitle(
+                InputSanitizer.sanitize(request.getTitle()));
+
+        credential.setWebsite(
+                InputSanitizer.sanitize(request.getWebsite()));
+
         credential.setCategory(
                 getCategoryForUser(
                         request.getCategoryId(),
@@ -125,8 +130,13 @@ public class CredentialService {
 
         Credential credential = new Credential();
 
-        credential.setTitle(request.getTitle());
-        credential.setWebsite(request.getWebsite());
+        credential.setTitle(
+                InputSanitizer.sanitize(request.getTitle()));
+
+        credential.setWebsite(
+                InputSanitizer.sanitize(request.getWebsite()));
+
+
         credential.setUser(user);
         credential.setCategory(
                 getCategoryForUser(
