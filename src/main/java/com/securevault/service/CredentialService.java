@@ -1,17 +1,19 @@
 package com.securevault.service;
 
 import com.securevault.dto.CredentialRequest;
+import com.securevault.dto.CredentialResponse;
+import com.securevault.entity.Category;
+import com.securevault.entity.Credential;
+import com.securevault.entity.User;
 import com.securevault.exception.ResourceNotFoundException;
+import com.securevault.repository.CategoryRepository;
 import com.securevault.repository.CredentialRepository;
 import com.securevault.repository.UserRepository;
 import com.securevault.util.InputSanitizer;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import com.securevault.entity.Credential;
-import com.securevault.entity.User;
-import com.securevault.dto.CredentialResponse;
-import com.securevault.entity.Category;
-import com.securevault.repository.CategoryRepository;
 
 import java.util.List;
 
@@ -31,6 +33,51 @@ public class CredentialService {
                         new ResourceNotFoundException("User not found"));
 
         return credentialRepository.findByUserId(user.getId());
+    }
+
+    // Full-text Search + Offset Pagination + Sorting
+    public Page<Credential> searchCredentials(
+            String email,
+            String searchTerm,
+            String sortBy,
+            String direction,
+            Pageable pageable) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        String sanitizedSearchTerm =
+                InputSanitizer.sanitize(searchTerm);
+
+        return credentialRepository.searchCredentials(
+                user.getId(),
+                sanitizedSearchTerm,
+                sortBy,
+                direction,
+                pageable);
+    }
+
+    // Cursor Pagination
+    public List<Credential> getNextCredentials(
+            String email,
+            Long cursor,
+            String searchTerm,
+            Pageable pageable) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        String sanitizedSearchTerm =
+                InputSanitizer.sanitize(searchTerm);
+
+        return credentialRepository.findNextCredentials(
+                user.getId(),
+                cursor,
+                sanitizedSearchTerm,
+                pageable
+        );
     }
 
     public List<Credential> getCredentialsByCategory(
@@ -55,7 +102,9 @@ public class CredentialService {
                         categoryId);
     }
 
-    public Credential getCredentialById(String email, Long credentialId) {
+    public Credential getCredentialById(
+            String email,
+            Long credentialId) {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
@@ -88,11 +137,13 @@ public class CredentialService {
             CredentialRequest request) {
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
 
         Credential credential = credentialRepository
                 .findByIdAndUserId(credentialId, user.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Credential not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Credential not found"));
 
         credential.setTitle(
                 InputSanitizer.sanitize(request.getTitle()));
@@ -126,7 +177,8 @@ public class CredentialService {
             CredentialRequest request) {
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
 
         Credential credential = new Credential();
 
@@ -136,8 +188,8 @@ public class CredentialService {
         credential.setWebsite(
                 InputSanitizer.sanitize(request.getWebsite()));
 
-
         credential.setUser(user);
+
         credential.setCategory(
                 getCategoryForUser(
                         request.getCategoryId(),
@@ -167,12 +219,10 @@ public class CredentialService {
 
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Category not found"));
+                        new ResourceNotFoundException("Category not found"));
 
         if (!category.getUser().getId().equals(userId)) {
-            throw new ResourceNotFoundException(
-                    "Category not found");
+            throw new ResourceNotFoundException("Category not found");
         }
 
         return category;
@@ -205,5 +255,4 @@ public class CredentialService {
 
         return response;
     }
-
 }
