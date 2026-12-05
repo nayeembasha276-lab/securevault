@@ -7,6 +7,7 @@ import com.securevault.entity.User;
 import com.securevault.repository.CategoryRepository;
 import com.securevault.repository.UserRepository;
 import com.securevault.util.InputSanitizer;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +20,8 @@ public class CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final UserRepository userRepository;
+    private final AuditLogService auditLogService;
+    private final HttpServletRequest httpServletRequest;
 
     @Transactional
     public CategoryResponse createCategory(
@@ -70,16 +73,41 @@ public class CategoryService {
         Category savedCategory =
                 categoryRepository.save(category);
 
+        auditLogService.logEvent(
+                user,
+                "CATEGORY_CREATED",
+                "Category created successfully",
+                "CATEGORY",
+                savedCategory.getId(),
+                httpServletRequest.getRemoteAddr()
+        );
+
         return mapToResponse(savedCategory);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<CategoryResponse> getCategories(Long userId) {
 
-        return categoryRepository.findByUserId(userId)
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
+
+        List<CategoryResponse> categories =
+                categoryRepository.findByUserId(userId)
+                        .stream()
+                        .map(this::mapToResponse)
+                        .toList();
+
+        auditLogService.logEvent(
+                user,
+                "CATEGORIES_LISTED",
+                "User accessed category list",
+                "CATEGORY_COLLECTION",
+                null,
+                httpServletRequest.getRemoteAddr()
+        );
+
+        return categories;
     }
 
     private CategoryResponse mapToResponse(Category category) {

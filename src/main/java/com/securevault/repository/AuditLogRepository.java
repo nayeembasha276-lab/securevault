@@ -8,4 +8,15 @@ import java.util.List;
 public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
     List<AuditLog> findByUserIdOrderByCreatedAtDesc(Long userId);
+    List<AuditLog> findByActionOrderByCreatedAtDesc(String action);
+
+
+    List<AuditLog> findByAttemptedEmailOrderByCreatedAtDesc(
+            String attemptedEmail);
+
+    List<AuditLog> findByUserIdOrAttemptedEmailOrderByCreatedAtDesc(
+            Long userId,
+            String attemptedEmail
+    );
+
 }
