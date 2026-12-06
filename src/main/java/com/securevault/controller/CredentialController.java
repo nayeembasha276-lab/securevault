@@ -4,6 +4,11 @@ import com.securevault.dto.CredentialRequest;
 import com.securevault.dto.CredentialResponse;
 import com.securevault.entity.Credential;
 import com.securevault.service.CredentialService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -20,6 +25,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+ @Tag(
+         name = "Credential Management",
+         description = "APIs for managing encrypted user credentials"
+ )
+ @SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/api/credentials")
 @RequiredArgsConstructor
@@ -27,6 +37,14 @@ public class CredentialController {
 
     private final CredentialService credentialService;
 
+     @Operation(
+             summary = "Get all credentials",
+             description = "Retrieves all credentials belonging to the authenticated user"
+     )
+     @ApiResponses({
+             @ApiResponse(responseCode = "200", description = "Credentials retrieved successfully"),
+             @ApiResponse(responseCode = "401", description = "Unauthorized")
+     })
     @GetMapping
     public List<CredentialResponse> getUserCredentials(
             @AuthenticationPrincipal UserDetails userDetails) {
@@ -40,6 +58,14 @@ public class CredentialController {
                 .toList();
     }
 
+     @Operation(
+             summary = "Get credentials by category",
+             description = "Retrieves credentials belonging to a specific category"
+     )
+     @ApiResponses({
+             @ApiResponse(responseCode = "200", description = "Credentials retrieved successfully"),
+             @ApiResponse(responseCode = "404", description = "Category not found")
+     })
     @GetMapping("/by-category/{categoryId}")
     public List<CredentialResponse> getCredentialsByCategory(
             @PathVariable Long categoryId,
@@ -55,6 +81,14 @@ public class CredentialController {
                 .toList();
     }
 
+     @Operation(
+             summary = "Get credential by ID",
+             description = "Retrieves a specific credential using its ID"
+     )
+     @ApiResponses({
+             @ApiResponse(responseCode = "200", description = "Credential retrieved successfully"),
+             @ApiResponse(responseCode = "404", description = "Credential not found")
+     })
     @GetMapping("/{id}")
     public CredentialResponse getCredentialById(
             @PathVariable Long id,
@@ -68,6 +102,14 @@ public class CredentialController {
         return credentialService.toResponse(credential);
     }
 
+     @Operation(
+             summary = "Search credentials",
+             description = "Searches credentials with offset pagination and sorting"
+     )
+     @ApiResponses({
+             @ApiResponse(responseCode = "200", description = "Search completed successfully"),
+             @ApiResponse(responseCode = "400", description = "Invalid search or pagination parameters")
+     })
     // Full-text Search + Offset Pagination + Sorting
     @GetMapping("/search")
     public Page<CredentialResponse> searchCredentials(
@@ -111,6 +153,14 @@ public class CredentialController {
         return credentials.map(credentialService::toResponse);
     }
 
+     @Operation(
+             summary = "Get credentials using cursor pagination",
+             description = "Retrieves credentials using cursor-based pagination"
+     )
+     @ApiResponses({
+             @ApiResponse(responseCode = "200", description = "Credentials retrieved successfully"),
+             @ApiResponse(responseCode = "400", description = "Invalid cursor parameters")
+     })
     // Cursor Pagination
     @GetMapping("/search/cursor")
     public Map<String, Object> getCredentialsByCursor(
@@ -156,6 +206,14 @@ public class CredentialController {
         return response;
     }
 
+     @Operation(
+             summary = "Delete credential",
+             description = "Deletes a credential belonging to the authenticated user"
+     )
+     @ApiResponses({
+             @ApiResponse(responseCode = "204", description = "Credential deleted successfully"),
+             @ApiResponse(responseCode = "404", description = "Credential not found")
+     })
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCredential(
             @PathVariable Long id,
@@ -168,6 +226,15 @@ public class CredentialController {
         return ResponseEntity.noContent().build();
     }
 
+     @Operation(
+             summary = "Update credential",
+             description = "Updates an existing credential"
+     )
+     @ApiResponses({
+             @ApiResponse(responseCode = "200", description = "Credential updated successfully"),
+             @ApiResponse(responseCode = "400", description = "Invalid request data"),
+             @ApiResponse(responseCode = "404", description = "Credential not found")
+     })
     @PutMapping("/{id}")
     public CredentialResponse updateCredential(
             @PathVariable Long id,
@@ -183,6 +250,15 @@ public class CredentialController {
         return credentialService.toResponse(credential);
     }
 
+     @Operation(
+             summary = "Create credential",
+             description = "Creates and securely stores a new credential using AES-256-GCM encryption"
+     )
+     @ApiResponses({
+             @ApiResponse(responseCode = "201", description = "Credential created successfully"),
+             @ApiResponse(responseCode = "400", description = "Invalid request data"),
+             @ApiResponse(responseCode = "401", description = "Unauthorized")
+     })
     @PostMapping
     public ResponseEntity<CredentialResponse> createCredential(
             @AuthenticationPrincipal UserDetails userDetails,
