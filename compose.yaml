@@ -1,0 +1,27 @@
+services:
+  securevault:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: securevault
+
+    ports:
+      - "8080:8080"
+
+    env_file:
+      - .env
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --fail
+        - --silent
+        - http://localhost:8080/actuator/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s

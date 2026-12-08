@@ -1,0 +1,27 @@
+# Git
+.git
+.gitignore
+
+# IntelliJ
+.idea
+*.iml
+
+# Maven build output
+target/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
